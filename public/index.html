@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Adnan — The Legend</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--fire1:#ff2200;--fire2:#ff6600;--fire3:#ffaa00;--dark:#080808;--card:#111;--card2:#161616;--card3:#1c1c1c;--border:#222;--text:#eee;--text2:#aaa;--muted:#666;--accent:var(--fire2);}
+html{scroll-behavior:smooth;}
+body{background:var(--dark);font-family:'Outfit',sans-serif;color:var(--text);overflow-x:hidden;line-height:1.5;}
+body.light-mode{--dark:#f5f0ea;--card:#fff;--card2:#faf6f2;--card3:#efe7de;--border:#ddd;--text:#1a1a1a;--text2:#555;--muted:#777;}
+#themeToggle{position:fixed;bottom:1.2rem;right:1.2rem;width:50px;height:50px;border-radius:50%;background:var(--card);border:1px solid var(--border);font-size:1.3rem;cursor:pointer;z-index:500;}
+#toastWrap{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:.5rem;pointer-events:none;}
+.toast{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:.65rem 1.2rem;font-size:.8rem;color:var(--text);white-space:nowrap;box-shadow:0 8px 25px rgba(255,68,0,.2);}
+#fireCanvas{position:fixed;inset:0;pointer-events:none;z-index:9997;}
+nav{position:fixed;top:1rem;left:50%;transform:translateX(-50%);display:flex;gap:.25rem;background:rgba(17,17,17,.85);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:99px;padding:.4rem .6rem;z-index:200;max-width:95vw;overflow-x:auto;}
+body.light-mode nav{background:rgba(255,255,255,.88);}
+nav a{font-size:.62rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:.35rem .6rem;border-radius:99px;white-space:nowrap;}
+nav a:hover{color:var(--accent);}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:5rem 1.5rem 2rem;text-align:center;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,rgba(255,68,0,.28) 0%,transparent 60%);}
+.embers{position:absolute;inset:0;pointer-events:none;}
+.ember{position:absolute;bottom:-10px;border-radius:50%;animation:rise linear infinite;opacity:0;}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:.9;}100%{transform:translateY(-100vh) scale(.2);opacity:0;}}
+.avatar-wrap{position:relative;width:125px;height:125px;margin-bottom:1.4rem;z-index:2;cursor:pointer;}
+.avatar-ring{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--fire1),var(--accent),var(--fire3),var(--fire1));animation:spin 3s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.avatar-inner{position:relative;z-index:1;width:125px;height:125px;border-radius:50%;background:var(--card);border:4px solid var(--dark);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:3.2rem;color:var(--accent);}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,15vw,7.5rem);letter-spacing:8px;background:linear-gradient(135deg,var(--fire3),var(--accent),var(--fire1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;z-index:2;}
+.hero-title{font-size:.78rem;letter-spacing:3.5px;color:var(--muted);text-transform:uppercase;margin-top:.5rem;z-index:2;}
+.hero-bio{max-width:440px;margin-top:1.3rem;font-size:.98rem;color:var(--text2);z-index:2;}
+.hero-bio span{color:var(--accent);font-weight:600;}
+.hero-cta{margin-top:1.8rem;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;z-index:2;}
+.cta-btn{padding:.7rem 1.4rem;border-radius:99px;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;font-weight:600;border:1px solid var(--border);}
+.cta-primary{background:linear-gradient(135deg,var(--fire1),var(--accent));color:#fff;border:none;}
+section{max-width:800px;margin:0 auto;padding:4rem 1.3rem;position:relative;z-index:2;}
+.section-label{font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,8vw,3.8rem);letter-spacing:4px;margin-bottom:1.8rem;line-height:1;}
+.divider-glow{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:0 auto;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem;}
+.card h3{font-size:.9rem;margin:.4rem 0;color:var(--text);}
+.card p{font-size:.84rem;color:var(--text2);}
+.stats{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.3rem;}
+.stat{flex:1 1 95px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem .5rem;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--accent);}
+.stat-lbl,.sub{font-size:.58rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);}
+.roast-item{display:flex;gap:.9rem;padding:.8rem 0;border-bottom:1px solid var(--card3);}
+.roast-item:last-child{border-bottom:none;}
+.roast-num{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--accent);}
+.center-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem 1.2rem;text-align:center;}
+.btn-main{margin-top:1rem;background:linear-gradient(135deg,var(--fire1),var(--accent));border:none;border-radius:99px;padding:.7rem 1.8rem;font-weight:700;font-size:.75rem;color:#fff;cursor:pointer;text-transform:uppercase;letter-spacing:1px;}
+.vibe-row{margin-bottom:1rem;}
+.vibe-top{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text2);margin-bottom:.35rem;}
+.vibe-top span:last-child{color:var(--accent);font-weight:600;}
+.bar-bg{height:8px;background:var(--card3);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--fire1),var(--fire3));}
+.mood-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:.6rem;}
+.mood-btn{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.85rem .4rem;cursor:pointer;text-align:center;color:var(--text);}
+.mood-btn.active{border-color:var(--accent);background:var(--card3);}
+.mood-btn .emoji{font-size:1.5rem;display:block;margin-bottom:.25rem;}
+.mood-btn .label{font-size:.55rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.mood-quote{margin-top:1.2rem;padding:1.1rem;text-align:center;background:var(--card2);border:1px solid var(--border);border-radius:14px;font-size:.88rem;color:var(--text2);font-style:italic;}
+.aura-val{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:var(--accent);line-height:1;}
+.aura-btns{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem;}
+.aura-btn{background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:.55rem 1rem;font-size:.72rem;color:var(--text2);cursor:pointer;font-weight:600;}
+.aura-btn:hover{border-color:var(--accent);color:var(--accent);}
+.aura-btn.neg:hover{border-color:var(--fire1);color:var(--fire1);}
+footer{text-align:center;padding:2.5rem 1rem 4.5rem;border-top:1px solid var(--border);font-size:.68rem;letter-spacing:2px;color:var(--muted);}
+footer span{color:var(--accent);font-weight:700;}
+</style>
+</head>
+<body>
+  <canvas id="fireCanvas"></canvas><div id="toastWrap"></div>
+  <button id="themeToggle">🔥</button>
+  <nav>
+    <a href="#home">Home</a><a href="#about">Facts</a><a href="#awards">Awards</a><a href="#roast">Roast</a><a href="#excuses">Excuses</a><a href="#vibes">Vibes</a><a href="#mood">Mood</a><a href="#aura">Aura</a><a href="#faq">FAQ</a>
+  </nav>
+  <header class="hero" id="home">
+    <div class="hero-bg"></div><div class="embers" id="embers"></div>
+    <div class="avatar-wrap" id="avatarFire"><div class="avatar-ring"></div><div class="avatar-inner">A</div></div>
+    <h1 class="hero-name">ADNAN</h1>
+    <p class="hero-title">Certified Legend &bull; Unmatched Aura &bull; Zero Chill</p>
+    <p class="hero-bio">Built different since day one. Operating on <span>100% pure vibe</span>, unpredictable sleep schedules, and clutch moments when nobody expects it.</p>
+    <div class="hero-cta"><a href="#aura" class="cta-btn cta-primary">Check Aura Points</a><a href="#roast" class="cta-btn">Read The Roast</a></div>
+  </header>
+  <div class="divider-glow"></div>
+  <section id="about">
+    <div class="section-label">01 // Dossier</div><h2 class="section-title">CORE FACTS</h2>
+    <div class="grid">
+      <div class="card"><div>🔥</div><h3>Unfiltered Energy</h3><p>Walks into any room and immediately upgrades the soundtrack and the mood.</p></div>
+      <div class="card"><div>🌙</div><h3>Nocturnal Genius</h3><p>Peak brainpower unlocks strictly between 1:00 AM and 4:00 AM.</p></div>
+      <div class="card"><div>🎯</div><h3>Clutch Gene</h3><p>Leaves everything to the absolute last minute and somehow still pulls it off.</p></div>
+      <div class="card"><div>🧊</div><h3>Ice Cold Focus</h3><p>Zero panic under pressure—unless the Wi-Fi drops mid-match.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">9,999</div><div class="stat-lbl">Aura Rating</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">Loyalty</div></div>
+      <div class="stat"><div class="stat-num">404</div><div class="stat-lbl">Sleep Found</div></div>
+      <div class="stat"><div class="stat-num">1</div><div class="stat-lbl">Of One</div></div>
+    </div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="awards">
+    <div class="section-label">02 // Hall of Fame</div><h2 class="section-title">SUPERLATIVES</h2>
+    <div class="grid">
+      <div class="card" style="text-align:center"><div>🏆</div><h3>Most Likely to Say "5 Mins"</h3><div class="sub">Arrives 40 mins later</div></div>
+      <div class="card" style="text-align:center"><div>👑</div><h3>CEO of Comebacks</h3><div class="sub">Undefeated in group chats</div></div>
+      <div class="card" style="text-align:center"><div>🔋</div><h3>Living on 4% Battery</h3><div class="sub">Refuses to carry a charger</div></div>
+      <div class="card" style="text-align:center"><div>🎬</div><h3>Main Character Award</h3><div class="sub">Lifetime Achievement</div></div>
+    </div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="roast">
+    <div class="section-label">03 // Friendly Fire</div><h2 class="section-title">THE OFFICIAL ROAST</h2>
+    <div class="card">
+      <div class="roast-item"><div class="roast-num">01</div><p><strong>"I'm on my way"</strong> actually translates to: I haven't even picked out my outfit yet.</p></div>
+      <div class="roast-item"><div class="roast-num">02</div><p>Sets <strong>14 alarms</strong> starting at 6:00 AM just to wake up at 11:30 AM anyway.</p></div>
+      <div class="roast-item"><div class="roast-num">03</div><p>Claims to be "chilling" while having <strong>47 open tabs</strong> and three existential crises at once.</p></div>
+      <div class="roast-item"><div class="roast-num">04</div><p>Will say <strong>"bro trust me"</strong> right before suggesting the most chaotic plan in human history.</p></div>
+    </div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="excuses">
+    <div class="section-label">04 // Alibi Engine</div><h2 class="section-title">EXCUSE GENERATOR</h2>
+    <div class="center-box">
+      <p id="excuseText" style="font-style:italic;color:var(--text2);min-height:50px">"Bro, my phone was on silent and I was literally just about to call you."</p>
+      <button class="btn-main" id="excuseBtn">Generate Next Excuse</button>
+      <div class="sub" id="excuseCounter" style="margin-top:.8rem">Excuses Deployed: 1</div>
+    </div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="vibes">
+    <div class="section-label">05 // Telemetry</div><h2 class="section-title">VIBE METER</h2>
+    <div class="vibe-row"><div class="vibe-top"><span>Confidence Under Pressure</span><span>99%</span></div><div class="bar-bg"><div class="bar-fill" style="width:99%"></div></div></div>
+    <div class="vibe-row"><div class="vibe-top"><span>Loyalty to the Circle</span><span>100%</span></div><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div></div>
+    <div class="vibe-row"><div class="vibe-top"><span>Spontaneous Road-Trip Readiness</span><span>94%</span></div><div class="bar-bg"><div class="bar-fill" style="width:94%"></div></div></div>
+    <div class="vibe-row"><div class="vibe-top"><span>Replying to Texts on Time</span><span>18%</span></div><div class="bar-bg"><div class="bar-fill" style="width:18%"></div></div></div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="mood">
+    <div class="section-label">06 // Frequency</div><h2 class="section-title">LIVE MOOD RING</h2>
+    <div class="mood-grid">
+      <button class="mood-btn active" data-color="#ff6600" data-quote="Locked in. Nobody can ruin the momentum today."><span class="emoji">🔥</span><span class="label">Unstoppable</span></button>
+      <button class="mood-btn" data-color="#00d4ff" data-quote="Zero stress, cold mindset, letting life happen."><span class="emoji">🧊</span><span class="label">Ice Cold</span></button>
+      <button class="mood-btn" data-color="#ffaa00" data-quote="Late-night thoughts hitting harder than an espresso shot."><span class="emoji">🌙</span><span class="label">Philosopher</span></button>
+      <button class="mood-btn" data-color="#ff2244" data-quote="One minor inconvenience away from starting a side quest."><span class="emoji">😈</span><span class="label">Menace</span></button>
+      <button class="mood-btn" data-color="#22dd88" data-quote="Grateful, grounded, and quietly leveling up."><span class="emoji">⚡</span><span class="label">Grind Mode</span></button>
+    </div>
+    <div class="mood-quote" id="moodQuote">"Locked in. Nobody can ruin the momentum today."</div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="aura">
+    <div class="section-label">07 // Live Ledger</div><h2 class="section-title">AURA CALCULATOR</h2>
+    <div class="center-box">
+      <div class="aura-val" id="auraScore">+10,000</div>
+      <div class="sub" id="auraRank">Rank: Mythic Legend</div>
+      <div class="aura-btns">
+        <button class="aura-btn" data-delta="1000" data-msg="Pulled off an impossible clutch! +1,000 Aura">+1000 Clutch Moment</button>
+        <button class="aura-btn" data-delta="500" data-msg="Showed up looking sharp without trying. +500 Aura">+500 Effortless Drip</button>
+        <button class="aura-btn" data-delta="2500" data-msg="Carried the entire squad! +2,500 Aura">+2500 Carried Squad</button>
+        <button class="aura-btn neg" data-delta="-500" data-msg="Left the group chat on seen for 3 days. -500 Aura">-500 Left On Seen</button>
+        <button class="aura-btn neg" data-delta="-1000" data-msg="Tripped over flat ground in public. -1,000 Aura">-1000 Tripped On Air</button>
+      </div>
+      <div class="sub" id="syncStatus" style="margin-top:1rem">Connecting...</div>
+    </div>
+  </section>
+  <div class="divider-glow"></div>
+  <section id="faq">
+    <div class="section-label">08 // Classified Q&amp;A</div><h2 class="section-title">LEGEND FAQ</h2>
+    <div class="card" style="margin-bottom:.7rem"><h3>01. How do I get Adnan to reply fast?</h3><p>Send something funny, mention food, or start a debate—otherwise expect a reply in 3 to 5 business days.</p></div>
+    <div class="card" style="margin-bottom:.7rem"><h3>02. What is Adnan's superpower?</h3><p>Turning a random boring evening into a core memory with zero prior planning.</p></div>
+    <div class="card"><h3>03. Can Adnan be defeated?</h3><p>Only by an early morning alarm before 8:00 AM. Everything else is light work.</p></div>
+  </section>
+  <footer>CRAFTED FOR <span>ADNAN</span> &bull; LEGENDARY EDITION</footer>
+<script>
+const toastWrap=document.getElementById('toastWrap');
+function showToast(msg,icon='🔥'){const t=document.createElement('div');t.className='toast';t.textContent=icon+' '+msg;toastWrap.appendChild(t);setTimeout(()=>t.remove(),3000);}
+const themeBtn=document.getElementById('themeToggle');
+themeBtn.onclick=()=>{document.body.classList.toggle('light-mode');const l=document.body.classList.contains('light-mode');themeBtn.textContent=l?'🌙':'🔥';showToast(l?'Daylight Mode':'Inferno Dark Mode',l?'☀️':'🔥');};
+const embersWrap=document.getElementById('embers'),colors=['#ff2200','#ff6600','#ffaa00','#ffcc44'];
+for(let i=0;i<22;i++){const e=document.createElement('span');e.className='ember';const s=Math.random()*5+2;e.style.width=s+'px';e.style.height=s+'px';e.style.left=Math.random()*100+'%';e.style.background=colors[i%4];e.style.animationDuration=(Math.random()*4+4)+'s';embersWrap.appendChild(e);}
+let aura=10000,excuseCount=1,excuseIdx=0;
+const excuses=['"Bro, my phone was on silent and I was literally just about to call you."','"Traffic was insane—I left 20 minutes early, I swear."','"My alarm rang in my dream so I thought I already woke up."','"Wi-Fi crashed right when I hit send, check the timestamps."','"Give me 5 minutes, I’m literally turning onto your street right now."'];
+const excuseText=document.getElementById('excuseText'),excuseCounter=document.getElementById('excuseCounter');
+const moodBtns=document.querySelectorAll('.mood-btn'),moodQuote=document.getElementById('moodQuote');
+const auraScore=document.getElementById('auraScore'),auraRank=document.getElementById('auraRank'),syncStatus=document.getElementById('syncStatus');
+function getRank(v){if(v>=15000)return'Rank: Supreme God-Tier';if(v>=10000)return'Rank: Mythic Legend';if(v>=5000)return'Rank: Main Character';if(v>=0)return'Rank: Recovering Civilian';return'Rank: Aura Debt';}
+function renderAura(v){aura=v;auraScore.textContent=(aura>0?'+':'')+aura.toLocaleString();auraRank.textContent=getRank(aura);}
+function renderMood(m){document.documentElement.style.setProperty('--accent',m.color);moodQuote.textContent=`"${m.quote}"`;moodBtns.forEach(b=>b.classList.toggle('active',b.querySelector('.label').textContent.trim()===m.label));}
+async function init(){
+  try{
+    const r=await fetch('/api/state');const d=await r.json();
+    renderAura(d.aura);renderMood(d.mood);
+    excuseCount=d.excuseCount;excuseCounter.textContent='Excuses Deployed: '+excuseCount;
+    syncStatus.textContent='● Live Backend Synced';syncStatus.style.color='#22dd88';
+  }catch(e){syncStatus.textContent='● Offline Mode';}
+}
+init();
+document.getElementById('excuseBtn').onclick=async()=>{
+  excuseIdx=(excuseIdx+1)%excuses.length;
+  try{const r=await fetch('/api/excuse',{method:'POST'});const d=await r.json();excuseCount=d.excuseCount;}catch(e){excuseCount++;}
+  excuseText.textContent=excuses[excuseIdx];
+  excuseCounter.textContent='Excuses Deployed: '+excuseCount;
+};
+moodBtns.forEach(btn=>btn.onclick=async()=>{
+  const payload={label:btn.querySelector('.label').textContent.trim(),color:btn.dataset.color,quote:btn.dataset.quote};
+  renderMood(payload);
+  try{await fetch('/api/mood',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}catch(e){}
+  showToast('Mood: '+payload.label,btn.querySelector('.emoji').textContent);
+});
+document.querySelectorAll('.aura-btn').forEach(btn=>btn.onclick=async()=>{
+  const delta=parseInt(btn.dataset.delta,10);
+  try{const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delta})});const d=await r.json();renderAura(d.aura);}catch(e){renderAura(aura+delta);}
+  showToast(btn.dataset.msg,delta>0?'⚡':'💀');
+  if(delta>=2500)launchFireworks();
+});
+const canvas=document.getElementById('fireCanvas'),ctx=canvas.getContext('2d');let pts=[];
+function res(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}res();window.onresize=res;
+function launchFireworks(){const cx=Math.random()*canvas.width*0.6+canvas.width*0.2,cy=Math.random()*canvas.height*0.4+canvas.height*0.15;for(let i=0;i<60;i++){const a=(Math.PI*2*i)/60,sp=Math.random()*5+2;pts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:colors[i%4]});}}
+function anim(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let i=pts.length-1;i>=0;i--){const p=pts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.alpha-=0.02;if(p.alpha<=0)pts.splice(i,1);else{ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fill();}}ctx.globalAlpha=1;requestAnimationFrame(anim);}
+anim();
+document.getElementById('avatarFire').onclick=()=>{launchFireworks();showToast('Adnan Aura Overdrive!','🎆');};
+</script>
+</body>
+</html>
